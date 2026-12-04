@@ -10,10 +10,12 @@ interface Props {
   tags?: string[];
 }
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const {
   title,
   description,
-  image = '/software-engineering/og-default.png',
+  image = `${base}/og-default.png`,
   type = 'website',
   publishedTime,
   author,
@@ -34,11 +36,11 @@ const fullTitle = isHome
 <link rel="canonical" href={canonicalURL.href} />
 
 <!-- Favicons -->
-<link rel="icon" type="image/svg+xml" href="/software-engineering/favicon.svg" />
-<link rel="icon" type="image/png" sizes="32x32" href="/software-engineering/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="/software-engineering/favicon-16x16.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/software-engineering/apple-touch-icon.png" />
-<link rel="shortcut icon" href="/software-engineering/favicon.ico" />
+<link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+<link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon-32x32.png`} />
+<link rel="icon" type="image/png" sizes="16x16" href={`${base}/favicon-16x16.png`} />
+<link rel="apple-touch-icon" sizes="180x180" href={`${base}/apple-touch-icon.png`} />
+<link rel="shortcut icon" href={`${base}/favicon.ico`} />
 {description && <meta name="description" content={description} />}
 {tags.length > 0 && <meta name="keywords" content={tags.join(', ')} />}
 

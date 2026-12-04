@@ -28,6 +28,16 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': 'off',
     },
   },
+  {
+    // Scripts de diagnóstico ejecutados con Node (test-*.mjs, src/lib/*.mjs).
+    files: ['**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
   prettier,
   {
     ignores: ['dist/', '.astro/', 'node_modules/', 'public/vendor/'],

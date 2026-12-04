@@ -12,7 +12,7 @@ for (let i = 0; i <= 5; i++) {
     const bgMatch = svg.match(/rect[^>]*fill="([^"]+)"/);
     const bg = bgMatch ? bgMatch[1] : 'transparent';
     console.log(`ID ${i}: bg="${bg}"`);
-  } catch(e) {
+  } catch {
     console.log(`ID ${i}: ERROR`);
   }
 }

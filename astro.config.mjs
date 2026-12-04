@@ -1,11 +1,18 @@
+import process from 'node:process';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import { rehypeD2 } from './src/lib/rehypeD2.mjs';
 
+// Deployment targets are configured at build time:
+//   - production/legacy: https://dev.ecim.tech + /software-engineering (defaults)
+//   - staging:            https://seblog.brainsource.dev + /
+const site = process.env.PUBLIC_SITE_URL ?? 'https://dev.ecim.tech';
+const base = process.env.PUBLIC_BASE_PATH ?? '/software-engineering';
+
 export default defineConfig({
-  site: 'https://dev.ecim.tech',
-  base: '/software-engineering',
+  site,
+  base,
   integrations: [react(), mdx({
     rehypePlugins: [rehypeD2],
   })],

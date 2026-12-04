@@ -4,6 +4,8 @@
 
 **🌐 Live Demo:** [https://dev.ecim.tech/software-engineering](https://dev.ecim.tech/software-engineering)
 
+**🧪 Staging:** [https://seblog.brainsource.dev](https://seblog.brainsource.dev) — deploy automático desde la rama `staging` (ver [docs/deploy.md](docs/deploy.md)).
+
 An interactive blog at the intersection of **software engineering**, **software architecture**, and **agentic development**. Each post is a living artifact — data visualizations, architecture diagrams, math expressions, and interactive charts that you can explore, not just read.
 
 Built with **Astro**, **React islands**, and **TypeScript**, this blog demonstrates modern frontend patterns while exploring the bleeding edge of AI-augmented software development.
