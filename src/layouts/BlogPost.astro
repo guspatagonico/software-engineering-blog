@@ -286,18 +286,18 @@ const publishedDate = formatPublishedDate(post?.pubDate);
               <span class="post-meta-rail__label">Post ID</span>
               <p class="post-meta-rail__value post-meta-rail__value--mono">{post.id}</p>
             </div>
-            {
-              post.tags.length > 0 && (
-                <div class="post-meta-rail__card">
-                  <span class="post-meta-rail__label">Tags</span>
-                  <div class="post-meta-rail__tags" role="list">
-                    {post.tags.map((tag) => (
-                      <span class="post-tag" role="listitem">{tag}</span>
-                    ))}
-                  </div>
+            {post.tags.length > 0 && (
+              <div class="post-meta-rail__card">
+                <span class="post-meta-rail__label">Tags</span>
+                <div class="post-meta-rail__tags" role="list">
+                  {post.tags.map((tag) => (
+                    <span class="post-tag" role="listitem">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
-              )
-            }
+              </div>
+            )}
           </aside>
         )
       }
