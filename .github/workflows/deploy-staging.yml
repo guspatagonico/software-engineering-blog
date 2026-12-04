@@ -1,0 +1,112 @@
+name: Deploy staging
+
+# staging -> https://seblog.brainsource.dev
+# Construye el sitio Astro con la URL y la base del subdominio y publica
+# únicamente dist/ en el VPS de Hetzner (Caddy sirve /var/www/seblog).
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build y deploy a staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: staging
+      url: https://seblog.brainsource.dev/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        env:
+          PUBLIC_SITE_URL: https://seblog.brainsource.dev
+          PUBLIC_BASE_PATH: /
+        run: pnpm build
+
+      - name: Verificar artefacto
+        run: |
+          test -f dist/index.html
+          test -d dist/_astro
+          # En la raíz del dominio no debe quedar el base path anterior.
+          if grep -q '/software-engineering/_astro' dist/index.html; then
+            echo "ERROR: el build conserva el base path /software-engineering" >&2
+            exit 1
+          fi
+          grep -q '/_astro/' dist/index.html
+
+      - name: Preparar SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH'"
+          rsync -az --delete --delay-updates \
+            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: Health check
+        run: |
+          base="https://seblog.brainsource.dev"
+
+          code=""
+          for _ in $(seq 1 12); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/" || true)
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          test "$code" = "200"
+
+          html=$(curl -fsS "$base/")
+          grep -qi "The SE Blog" <<< "$html"
+
+          asset=$(grep -o '/_astro/[^"]*\.css' <<< "$html" | head -n 1)
+          test -n "$asset"
+          curl -fsS -o /dev/null "$base$asset"
+
+          redirect=$(curl -sS -o /dev/null -w '%{http_code}' "http://seblog.brainsource.dev/")
+          test "$redirect" = "308"
+
+          echo "✅ Staging desplegado en https://seblog.brainsource.dev"

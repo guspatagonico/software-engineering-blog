@@ -66,6 +66,15 @@ pnpm format
 pnpm test
 ```
 
+## Deployment
+
+- Staging: https://seblog.brainsource.dev — deploy automático al pushear `staging`.
+- Workflows: `.github/workflows/ci.yml` y `.github/workflows/deploy-staging.yml`.
+- El build de staging usa `PUBLIC_SITE_URL=https://seblog.brainsource.dev` y
+  `PUBLIC_BASE_PATH=/`; los defaults de `astro.config.mjs` mantienen el sitio legacy.
+- El deploy publica solo `dist/` por `rsync` en `/home/deploy/apps/seblog` (Hetzner).
+- Ver [docs/deploy.md](docs/deploy.md) para servidor, secretos y rollback.
+
 ## Repo map
 
 - `src/pages/` — routes (`/blog/{slug}` are standalone `.astro` files)
